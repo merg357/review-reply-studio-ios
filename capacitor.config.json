@@ -1,0 +1,8 @@
+{
+  "appId": "com.mergifystudios.reviewreplystudio",
+  "appName": "ReviewReplyStudio",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}

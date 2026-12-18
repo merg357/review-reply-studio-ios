@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Review Reply Studio</title>
+<style>
+:root{--bg:#0b1017;--panel:#141b28;--panel2:#1a2334;--line:#26314a;--ink:#eef2f8;--mut:#93a1b5;--acc:#ffc93e;--acc2:#38bdf8;--ok:#3ecf7a;--warn:#ffb02e;--bad:#ff5a5a;--radius:14px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.45}
+header{position:sticky;top:0;z-index:30;background:linear-gradient(180deg,#0d1420,#0b1017);border-bottom:1px solid var(--line);padding:12px 14px;display:flex;align-items:center;gap:10px}
+header .ttl{font-size:19px;font-weight:800;letter-spacing:.2px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .sub{font-size:12px;color:var(--mut);font-weight:600}
+#btnBack{background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:8px 13px;font-size:15px;font-weight:700;display:none}
+main{padding:14px 14px 90px;max-width:760px;margin:0 auto}
+.view{display:none}.view.on{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin:0 0 12px}
+.card h3{margin:0 0 8px;font-size:16px}
+.mut{color:var(--mut)} .small{font-size:13px} .tiny{font-size:11.5px}
+.big{font-size:30px;font-weight:800;letter-spacing:.2px}
+button{font-family:inherit;cursor:pointer}
+.btn{background:var(--acc);color:#0b1017;border:none;border-radius:11px;padding:12px 16px;font-size:15.5px;font-weight:800;width:100%}
+.btn.acc2{background:var(--acc2);color:#0b1017}
+.btn.ghost{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+.btn.sm{width:auto;padding:8px 13px;font-size:14px}
+.btn:disabled{opacity:.45}
+.row{display:flex;gap:8px}.row>*{flex:1}
+label{display:block;font-size:12.5px;font-weight:700;color:var(--mut);margin:10px 0 4px;text-transform:uppercase;letter-spacing:.4px}
+input,select,textarea{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:11px 12px;font-size:16px;font-family:inherit}
+textarea{min-height:84px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-offset:0}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:6px 0}
+.chip{background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:7px 13px;font-size:13.5px;font-weight:700}
+.chip.on{background:var(--acc);color:#0b1017;border-color:var(--acc)}
+.item{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:13px 14px;margin:0 0 10px;text-align:left;width:100%;color:var(--ink)}
+.item .t{font-weight:800;font-size:16px}
+.item .d{color:var(--mut);font-size:13px;margin-top:2px}
+.badge{display:inline-block;border-radius:999px;padding:2.5px 10px;font-size:12px;font-weight:800;vertical-align:middle}
+.badge.ok{background:rgba(62,207,122,.16);color:var(--ok)}
+.badge.warn{background:rgba(255,176,46,.16);color:var(--warn)}
+.badge.bad{background:rgba(255,90,90,.16);color:var(--bad)}
+.badge.dim{background:var(--panel2);color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.4px}
+canvas.pv{width:100%;height:auto;background:#fff;border-radius:10px;display:block}
+.kv{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.kv b{text-align:right}
+.check{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.check input{width:22px;height:22px;flex:none;margin:0}
+nav#tabs{position:fixed;left:0;right:0;bottom:0;background:#0d1420;border-top:1px solid var(--line);display:flex;z-index:30}
+nav#tabs button{flex:1;background:none;border:none;color:var(--mut);padding:11px 2px 13px;font-size:12.5px;font-weight:700}
+nav#tabs button.on{color:var(--acc)}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);background:#222e44;color:var(--ink);border:1px solid var(--line);padding:11px 18px;border-radius:999px;font-size:14px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:99;max-width:92vw;text-align:center}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.notice{border-left:4px solid var(--warn);background:rgba(255,176,46,.08);padding:10px 12px;border-radius:8px;font-size:13.5px;margin:10px 0}
+.good{border-left-color:var(--ok);background:rgba(62,207,122,.08)}
+a{color:var(--acc)}
+.seg{display:flex;background:var(--panel2);border:1px solid var(--line);border-radius:11px;overflow:hidden}
+.seg button{flex:1;background:none;border:none;color:var(--mut);padding:10px 4px;font-weight:800;font-size:14px}
+.seg button.on{background:var(--acc);color:#0b1017}
+</style>
+</head>
+<body>
+<header>
+  <button id="btnBack" type="button">‹ Back</button>
+  <div style="flex:1;min-width:0"><div class="ttl" id="hdrTitle">Review Reply Studio</div><div class="sub" id="hdrSub"></div></div>
+</header>
+<main id="main">
+<div id="toast"></div>
+<script>
+"use strict";
+const SLUG = "review-reply-studio";
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money = n => (n < 0 ? "-$" : "$") + Math.abs(Math.round(n)).toLocaleString("en-US");
+const money2 = n => (n < 0 ? "-$" : "$") + Math.abs(n).toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+function toast(msg, ms) {
+  const t = $("toast"); t.textContent = msg; t.classList.add("on");
+  clearTimeout(window.__toastT); window.__toastT = setTimeout(() => t.classList.remove("on"), ms || 2400);
+}
+/* ---------- storage ---------- */
+function loadJSON(key, fallback) {
+  try { const v = localStorage.getItem(SLUG + "_" + key); return v ? JSON.parse(v) : fallback; }
+  catch (e) { return fallback; }
+}
+function saveJSON(key, val) { try { localStorage.setItem(SLUG + "_" + key, JSON.stringify(val)); } catch (e) {} }
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+/* ---------- navigation ---------- */
+let __view = "home", __stack = [];
+window.__curView = "home";
+function show(name, push) {
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("on"));
+  const el = $("view-" + name);
+  if (el) el.classList.add("on");
+  if (push && __view !== name) __stack.push(__view);
+  __view = name; window.__curView = name;
+  const sub = name !== "home";
+  $("btnBack").style.display = sub ? "block" : "none";
+  document.querySelectorAll("nav#tabs button").forEach(b => b.classList.toggle("on", b.dataset.view === name));
+  try { if (window.AndroidBridge && AndroidBridge.setSubScreen) AndroidBridge.setSubScreen(sub); } catch (e) {}
+  window.scrollTo(0, 0);
+  if (window.__onShow) window.__onShow(name);
+}
+function goBack() {
+  const prev = __stack.pop();
+  if (prev) show(prev, false); else show("home", false);
+}
+window.PRBack = goBack;
+$("btnBack").addEventListener("click", goBack);
+/* ---------- bridges (native when present; recorded for QC in a browser) ---------- */
+window.__exports = [];
+function bridgeRec(kind, name, data) { window.__exports.push({kind, name, data}); window.__lastExport = {kind, name, data}; }
+const FB = () => (window.ForgeBridge || null);
+function exportPng(canvas, name) {
+  const url = canvas.toDataURL("image/png");
+  const b64 = url.split(",")[1];
+  bridgeRec("png", name, url);
+  const fb = FB(); if (fb && fb.savePng) fb.savePng(b64, name); else toast("Saved " + name);
+}
+function shareCanvas(canvas, name, text) {
+  const url = canvas.toDataURL("image/png");
+  bridgeRec("sharePng", name, url);
+  const fb = FB(); if (fb && fb.sharePng) fb.sharePng(url.split(",")[1], name, text || "");
+}
+function exportPdfPages(canvases, name, wIn, hIn) {
+  const pages = canvases.map(c => c.toDataURL("image/png").split(",")[1]);
+  bridgeRec("pdfMulti", name, {pages: pages.length, wIn, hIn, first: canvases[0].toDataURL("image/png")});
+  const fb = FB(); if (fb && fb.savePdfMulti) fb.savePdfMulti(JSON.stringify(pages), name, wIn, hIn); else toast("Saved " + name);
+}
+function exportPdfExact(canvas, name, wIn, hIn) {
+  const url = canvas.toDataURL("image/png");
+  bridgeRec("pdfExact", name, {wIn, hIn, img: url});
+  const fb = FB(); if (fb && fb.savePdfExact) fb.savePdfExact(url.split(",")[1], name, wIn, hIn); else toast("Saved " + name);
+}
+function exportText(text, name) {
+  bridgeRec("text", name, text);
+  const fb = FB(); if (fb && fb.saveText) fb.saveText(text, name); else toast("Saved " + name);
+}
+function shareText(text, subject) {
+  bridgeRec("shareText", subject || "", text);
+  const fb = FB(); if (fb && fb.shareText) fb.shareText(text, subject || "");
+}
+function openExt(url) {
+  bridgeRec("url", url, url);
+  try { if (window.AndroidBridge && AndroidBridge.openUrl) { AndroidBridge.openUrl(url); return; } } catch (e) {}
+  window.open(url, "_blank");
+}
+window.__onForgeResult = (action, ok) => { if (!ok) toast("That export did not finish — try again"); };
+/* ---------- fleet review gate (REVIEW-GATE-STANDARD, canonical) ----------
+   Fires from a success moment only, after the 3rd completed core action,
+   at most once per 30 days, at most twice lifetime. */
+const XP_SEEN = SLUG + "_xp_sessions", XP_LAST = SLUG + "_xp_last", XP_SHOWN = SLUG + "_xp_shown", XP_COUNT = SLUG + "_xp_count";
+const XP = {
+  sessions: 0,
+  init() {
+    try { this.sessions = (parseInt(localStorage.getItem(XP_SEEN) || "0", 10) || 0) + 1; localStorage.setItem(XP_SEEN, String(this.sessions)); }
+    catch (e) { this.sessions = 2; }
+  },
+  count() { try { return parseInt(localStorage.getItem(XP_COUNT) || "0", 10) || 0; } catch (e) { return 0; } },
+  eligible() {
+    try {
+      if (this.count() < 3) return false;
+      if ((parseInt(localStorage.getItem(XP_SHOWN) || "0", 10) || 0) >= 2) return false;
+      const last = parseInt(localStorage.getItem(XP_LAST) || "0", 10) || 0;
+      if (last && Date.now() - last < 30 * 24 * 3600 * 1000) return false;
+    } catch (e) { return false; }
+    return true;
+  },
+  success() {
+    try { localStorage.setItem(XP_COUNT, String(this.count() + 1)); } catch (e) {}
+    if (!this.eligible()) return;
+    if (!(window.ReviewBridge && ReviewBridge.requestReview)) return;
+    try {
+      localStorage.setItem(XP_LAST, String(Date.now()));
+      localStorage.setItem(XP_SHOWN, String((parseInt(localStorage.getItem(XP_SHOWN) || "0", 10) || 0) + 1));
+    } catch (e) {}
+    try { ReviewBridge.requestReview(); } catch (e) {}
+  }
+};
+XP.init();
+</script>
+<section class="view" id="view-home">
+  <div class="hero">
+    <div class="k">For owners who answer their own reviews</div>
+    <h2>Reviews are a system, not luck.</h2>
+    <p>Ask every customer the same honest way, reply to every review within one business day, and run the scorecard once a month. Review Reply Studio is that system in your pocket: the four-beat ask script, a reply library by star rating, the operating rules, and the monthly scorecard — built from a working contractor course, with the compliance lines printed where you can't miss them.</p>
+    <div class="row">
+      <button class="btn acc" data-act="go" data-v="ask">The ask script</button>
+      <button class="btn ghost" data-act="go" data-v="reply">Reply library</button>
+      <button class="btn ghost" data-act="go" data-v="score">Monthly scorecard</button>
+    </div>
+  </div>
+  <div class="card">
+    <h4>The lines that are not negotiable</h4>
+    <p>Ask EVERY customer whose job is complete — choosing who gets asked by predicted rating is review gating, and it violates Google policy and FTC rules. Never offer anything for a review. Never ask a customer to change or remove one. Nobody writes a review for a customer. This app drafts replies for you to paste yourself; it connects to no review platform and automates nothing — any tool that promises otherwise is promising something the platforms prohibit.</p>
+  </div>
+  <div class="card">
+    <h4>Profile audit worksheet</h4>
+    <div id="audit-list"></div>
+  </div>
+</section>
+
+<section class="view" id="view-ask">
+  <button class="btn ghost" data-act="back">← Home</button>
+  <div class="card">
+    <h4>The ask — four beats, in order</h4>
+    <p><b>1 · Confirm the win, and listen for the yes.</b> "Before I pack up — is everything working the way you wanted?" If the answer is anything less than happy, there is NO ask. Fix the concern first.</p>
+    <p><b>2 · The ask, plain and direct.</b> "That means a lot. Would you do us a favour? A Google review is honestly how a shop our size gets found — it takes about a minute, and it really does decide whether the phone rings."</p>
+    <p><b>3 · Make it one step.</b> "I'm going to text you our review link right now, while I'm standing here, so you don't have to search for anything." Send it before you leave the doorstep.</p>
+    <p><b>4 · Lower the bar and get out of the way.</b> "You don't have to write an essay — a sentence about what we fixed is perfect." Then leave. No hovering.</p>
+    <p class="tiny">One in-person ask + one follow-up nudge. Then stop.</p>
+  </div>
+  <div class="card">
+    <h4>Who asks, by job type (yours to set)</h4>
+    <label class="fld">Residential service jobs<input id="ask-service" type="text" placeholder="default: the tech who did the work"></label>
+    <label class="fld">Installs / multi-day jobs<input id="ask-install" type="text" placeholder="default: whoever does the final walk-through"></label>
+    <label class="fld">Commercial jobs<input id="ask-commercial" type="text"></label>
+    <button class="btn acc" data-act="save-askers">Save</button>
+    <p class="tiny">Worked example from the course: Delgado Plumbing (fictional teaching example) — the tech asks on service jobs; Ray, the owner, asks on install walk-throughs. Card printed for all 4 trucks; role-played once at the morning huddle.</p>
+  </div>
+</section>
+
+<section class="view" id="view-reply">
+  <button class="btn ghost" data-act="back">← Home</button>
+  <div class="card">
+    <h4>Reply library — pick the stars, make it yours</h4>
+    <div class="row" id="star-row">
+      <button class="btn ghost" data-stars="5">5★</button><button class="btn ghost" data-stars="4">4★</button><button class="btn ghost" data-stars="3">3★</button><button class="btn ghost" data-stars="2">1–2★</button><button class="btn ghost" data-stars="0">Fake / mistaken</button>
+    </div>
+    <label class="fld">Customer name (for the reply)<input id="rp-name" type="text" placeholder="e.g. Mrs. Alvarez"></label>
+    <label class="fld">What the job was<input id="rp-job" type="text" placeholder="e.g. the water heater swap"></label>
+    <label class="fld">Your reply — edit freely, then read it aloud before you use it<textarea id="rp-text" rows="5"></textarea></label>
+    <div class="row"><button class="btn acc" data-act="share-reply">Share / copy reply</button></div>
+    <p class="tiny">Replies are drafted here and pasted by you into your review platform. The app connects to nothing and posts nothing.</p>
+  </div>
+  <div class="card">
+    <h4>Operating rules</h4>
+    <p>· Reply within one business day — every review, good ones too.<br>· The owner signs the hard ones personally.<br>· Read every reply aloud before posting; if it sounds defensive out loud, it reads worse.<br>· A 1–2★ reply gets at most ONE calm factual correction — acknowledge, own what's yours, take it offline, leave the door open.<br>· Flagging a fake review starts a process; it does not promise removal. Say so, once, and move on.</p>
+  </div>
+</section>
+
+<section class="view" id="view-score">
+  <button class="btn ghost" data-act="back">← Home</button>
+  <div class="card">
+    <h4>Monthly scorecard</h4>
+    <div class="grid2">
+      <label class="fld">Month<input id="sc-month" type="month"></label>
+      <label class="fld">Reviews received<input id="sc-in" type="number" value="0"></label>
+      <label class="fld">Running total<input id="sc-total" type="number" value="0"></label>
+      <label class="fld">Ask coverage (of 10 sampled jobs)<input id="sc-ask" type="number" value="0" min="0" max="10"></label>
+      <label class="fld">Unanswered reviews right now<input id="sc-unans" type="number" value="0"></label>
+      <label class="fld">Speed-to-lead misses (5-min standard)<input id="sc-miss" type="number" value="0"></label>
+    </div>
+    <button class="btn acc" data-act="save-score">Save month</button>
+    <div id="score-list"></div>
+    <p class="tiny">Standards: ask coverage 10/10 · every review answered within one business day · speed-to-lead inside 5 minutes. A drop to zero reviews on normal job volume means the ask broke. A sudden spike means check for anything incentivised before celebrating.</p>
+  </div>
+  <div class="card">
+    <h4>The 30-minute routine</h4>
+    <p>0–5 · Self-test your ask path (a test job, your phone — the link lands).<br>5–15 · Scorecard lines: reviews, ask coverage, replies, speed-to-lead.<br>15–25 · Profile health: hours, services, two new real photos, questions answered.<br>25–30 · ONE improvement, finished this month. Not five.</p>
+    <p class="tiny">Fix what you find IN the sitting. Anything red gets fixed or scheduled with a name before you close the app.</p>
+  </div>
+</section>
+
+<nav id="tabs">
+  <button type="button" data-view="home" class="on">Home</button>
+  <button type="button" data-view="ask">Ask</button>
+  <button type="button" data-view="reply">Reply</button>
+  <button type="button" data-view="score">Scorecard</button>
+</nav>
+<style>
+.checkrow{display:flex;gap:9px;align-items:flex-start;font-size:14px;margin:9px 0}
+.checkrow input{accent-color:var(--acc);width:20px;height:20px;flex:none}
+.warnline{color:var(--bad);font-weight:700}
+</style>
+
+</main>
+<script>
+"use strict";
+/* Review Reply Studio — the Google Reviews course template set
+   (profile audit worksheet, ask script card, reply library,
+   monthly scorecard + 30-minute routine) as an app.
+   Walls: NO review gating (ask EVERY customer — printed in-app),
+   NO incentives, NO fake/purchased reviews, NO promised removals,
+   NO platform API — replies are drafted in-app and pasted by the
+   owner. */
+var AUDIT_ITEMS = ["Business name, address and phone consistent everywhere", "Hours right for the season", "Services list accurate and current", "Two new REAL photos added this month (no stock)", "Questions & answers section answered", "Public suggested edits accepted or rejected", "Review link tested — lands in one step"];
+var TEMPLATES = {
+  "5": "Thank you, {name} — the whole crew heard about this one. {job} is exactly the kind of job we want to be known for, and we're glad it landed that way. We're here whenever you need us.",
+  "4": "Thanks for the kind words, {name} — and for the honest four. We're glad {job} went well. If there's one thing we could have done better, we'd genuinely like to hear it — it makes the next job better.",
+  "3": "Thanks for the feedback, {name}, and I'm sorry the scheduling was sloppy — that's on us. We've changed how we confirm arrival windows since your visit. If you'll give us another shot, we'll make it right.",
+  "2": "{name}, thank you for saying this plainly. You're right that {job} fell short of what we promised, and that's on us — not on you for noticing. I'd rather fix it than explain it: please call the shop and ask for me directly, and we'll make it right. The door is open.",
+  "0": "We have no record of this customer or job, and we've reported this review to Google."
+};
+function fillTemplate(tpl, name, job) {
+  return tpl.replace(/\{name\}/g, name || "friend").replace(/\{job\}/g, job || "your job");
+}
+var audit = loadJSON("audit", AUDIT_ITEMS.map(function () { return false; }));
+var askers = loadJSON("askers", { service: "", install: "", commercial: "" });
+var scores = loadJSON("scores", []);
+var curStars = "5";
+function renderAudit() {
+  document.getElementById("audit-list").innerHTML = AUDIT_ITEMS.map(function (t, i) {
+    return '<label class="checkrow"><input type="checkbox" data-audit="' + i + '"' + (audit[i] ? " checked" : "") + "> " + esc(t) + "</label>";
+  }).join("");
+  Array.prototype.forEach.call(document.querySelectorAll("[data-audit]"), function (cb) {
+    cb.addEventListener("change", function () { audit[parseInt(cb.getAttribute("data-audit"), 10)] = cb.checked; saveJSON("audit", audit); if (cb.checked) XP.success(); });
+  });
+}
+function renderReply() {
+  document.getElementById("rp-text").value = fillTemplate(TEMPLATES[curStars], document.getElementById("rp-name").value.trim(), document.getElementById("rp-job").value.trim());
+}
+function renderScores() {
+  document.getElementById("score-list").innerHTML = scores.map(function (s) {
+    var flags = [];
+    if (s.ask < 10) flags.push("ask coverage below the 10/10 standard");
+    if (s.unans > 0) flags.push(s.unans + " unanswered — reply during this sitting");
+    if (s.miss > 0) flags.push(s.miss + " speed-to-lead misses to diagnose");
+    return '<div class="card"><b>' + esc(s.month) + '</b><p class="tiny">' + s.reviewsIn + " in · total " + s.total + " · ask " + s.ask + "/10 · unanswered " + s.unans + " · speed misses " + s.miss + "</p>" + (flags.length ? '<p class="warnline">' + flags.map(esc).join(" · ") + "</p>" : '<p class="tiny">All standards met.</p>') + "</div>";
+  }).join("");
+}
+function bindActions(root) {
+  Array.prototype.forEach.call(root.querySelectorAll("[data-act]"), function (b) {
+    if (b.__bound) return; b.__bound = true;
+    b.addEventListener("click", function () {
+      var act = b.getAttribute("data-act");
+      if (act === "back") { show("home"); }
+      else if (act === "go") { show(b.getAttribute("data-v"), true); }
+      else if (act === "save-askers") {
+        askers = { service: document.getElementById("ask-service").value, install: document.getElementById("ask-install").value, commercial: document.getElementById("ask-commercial").value };
+        saveJSON("askers", askers); XP.success(); toast("Askers saved.");
+      }
+      else if (act === "share-reply") { shareText(document.getElementById("rp-text").value, "Review reply"); XP.success(); }
+      else if (act === "save-score") {
+        var m = document.getElementById("sc-month").value; if (!m) { toast("Pick the month."); return; }
+        scores.unshift({ month: m, reviewsIn: parseInt(document.getElementById("sc-in").value, 10) || 0, total: parseInt(document.getElementById("sc-total").value, 10) || 0, ask: Math.min(10, parseInt(document.getElementById("sc-ask").value, 10) || 0), unans: parseInt(document.getElementById("sc-unans").value, 10) || 0, miss: parseInt(document.getElementById("sc-miss").value, 10) || 0 });
+        saveJSON("scores", scores); XP.success(); renderScores();
+      }
+    });
+  });
+}
+bindActions(document);
+Array.prototype.forEach.call(document.querySelectorAll("[data-stars]"), function (b) {
+  b.addEventListener("click", function () { curStars = b.getAttribute("data-stars"); renderReply(); });
+});
+["rp-name", "rp-job"].forEach(function (id) {
+  document.getElementById(id).addEventListener("input", renderReply);
+});
+document.getElementById("ask-service").value = askers.service;
+document.getElementById("ask-install").value = askers.install;
+document.getElementById("ask-commercial").value = askers.commercial;
+window.__app = { TEMPLATES: TEMPLATES, fillTemplate: fillTemplate, scores: function () { return scores; }, audit: function () { return audit; }, xpCount: function () { return XP.count(); } };
+renderAudit(); renderReply(); renderScores(); show("home");
+
+</script>
+</body>
+</html>
